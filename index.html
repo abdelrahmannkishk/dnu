@@ -3,48 +3,79 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تسجيل حضور الطلاب</title>
+    <title>تسجيل حضور الطلاب | جامعة دمنهور الأهلية</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
     <style>
         body { font-family: 'Cairo', sans-serif; background-color: #f8fafc; user-select: none; }
         .main-card { background: white; border-radius: 2rem; box-shadow: 0 10px 30px rgba(0,0,0,0.05); border-top: 8px solid #1e3a8a; }
-        .input-field { border: 2px solid #f1f5f9; padding: 1rem; border-radius: 1rem; width: 100%; outline: none; transition: 0.3s; text-align: right; font-weight: 600; }
+        .input-field { border: 2px solid #f1f5f9; padding: 0.9rem 1.1rem; border-radius: 1rem; width: 100%; outline: none; transition: 0.3s; text-align: right; font-weight: 600; }
         .input-field:focus { border-color: #1e3a8a; background: white; box-shadow: 0 0 0 4px rgba(30, 58, 138, 0.1); }
     </style>
 </head>
 <body class="min-h-screen flex items-center justify-center p-4">
 
-    <div class="main-card w-full max-w-md p-10 text-center">
-        <img src="https://i.postimg.cc/Y2D4WB9D/Untitled-1102202.png" alt="Logo" class="h-24 mx-auto mb-6">
-        <h1 class="text-xl font-black text-slate-800 mb-6">جامعة دمنهور الأهلية</h1>
+    <div class="main-card w-full max-w-lg p-8 sm:p-10 text-center">
+        <img src="https://i.postimg.cc/Y2D4WB9D/Untitled-1102202.png" alt="شعار جامعة دمنهور الأهلية" class="h-24 mx-auto mb-4 object-contain">
+        <h1 class="text-2xl font-black text-slate-800 mb-1">جامعة دمنهور الأهلية</h1>
+        <p class="text-sm font-bold text-slate-500 mb-6">استمارة تسجيل حضور الطلاب</p>
 
-        <div id="formSection" class="space-y-5">
-            <input type="text" id="stuName" placeholder="الاسم رباعي" class="input-field">
-            <input type="number" id="stuId" placeholder="الرقم الجامعي" class="input-field text-center font-bold">
-            <select id="stuProg" class="input-field">
-                <option value="">اختر التخصص</option>
-                <option value="AI-G1">AI-G1</option>
-                <option value="AI-G2">AI-G2</option>
-                <option value="CS-G1">CS-G1</option>
-                <option value="CS-G2">CS-G2</option>
-            </select>
-            <button onclick="_0x5a2b1c()" id="submitBtn" class="w-full bg-[#1e3a8a] text-white py-4 rounded-xl font-bold text-lg shadow-lg hover:bg-blue-900 transition">تسجيل الحضور الآن</button>
-        </div>
-        <div id="statusMsg" class="mt-8 hidden p-5 rounded-2xl font-bold text-sm"></div>
+        <form id="formSection" onsubmit="handleFormSubmit(event)" class="space-y-4">
+            <div>
+                <label class="block text-right text-xs font-bold text-slate-600 mb-1 mr-1">الاسم رباعي</label>
+                <input type="text" id="stuName" placeholder="أدخل اسمك رباعي باللغة العربية" required class="input-field">
+            </div>
+
+            <div>
+                <label class="block text-right text-xs font-bold text-slate-600 mb-1 mr-1">رقم الهاتف (الواتساب)</label>
+                <input type="tel" id="stuPhone" placeholder="رقم الواتساب (01xxxxxxxxx)" maxlength="11" dir="ltr" required class="input-field text-right font-bold tracking-wider">
+            </div>
+
+            <div>
+                <label class="block text-right text-xs font-bold text-slate-600 mb-1 mr-1">الرقم القومي (14 رقم)</label>
+                <input type="text" id="stuNatId" placeholder="الرقم القومي المكون من 14 رقم" maxlength="14" dir="ltr" required class="input-field text-right font-bold tracking-wider">
+            </div>
+
+            <div>
+                <label class="block text-right text-xs font-bold text-slate-600 mb-1 mr-1">التخصص</label>
+                <input type="text" id="stuProg" placeholder="اكتب التخصص" required class="input-field">
+            </div>
+
+            <!-- قسم طرح السؤال / الاستفسار الاختياري -->
+            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 text-right">
+                <label class="flex items-center gap-2 cursor-pointer select-none">
+                    <input type="checkbox" id="hasQuestionToggle" onchange="toggleQuestionBox()" class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500 cursor-pointer">
+                    <span class="text-xs font-bold text-slate-700">هل لديك سؤال أو استفسار تود طرحه؟</span>
+                </label>
+                
+                <div id="questionContainer" class="hidden mt-3 pt-3 border-t border-slate-200/60 space-y-2">
+                    <textarea id="stuQuestion" rows="3" placeholder="اكتب سؤالك أو استفسارك هنا بالتفصيل..." class="input-field text-sm font-medium resize-none bg-white"></textarea>
+                    <p class="text-[11px] text-slate-500 font-bold flex items-center gap-1">
+                        <span>📲</span>
+                        <span>سيتم تحويلك للواتساب لإرسال السؤال تلقائياً للرقم المعتمد فور تسجيل الحضور.</span>
+                    </p>
+                </div>
+            </div>
+
+            <button type="submit" id="submitBtn" class="w-full bg-[#1e3a8a] text-white py-4 rounded-xl font-bold text-lg shadow-lg hover:bg-blue-900 transition flex items-center justify-center gap-2">
+                <span>تسجيل الحضور الآن</span>
+            </button>
+        </form>
+
+        <div id="statusMsg" class="mt-6 hidden p-5 rounded-2xl font-bold text-sm leading-relaxed"></div>
     </div>
 
     <script>
-        // منع الفحص واليمين
+        // منع الفحص والاختصارات
         document.addEventListener('contextmenu', e => e.preventDefault());
         document.onkeydown = e => {
             if (e.keyCode == 123 || (e.ctrlKey && e.shiftKey && [73, 74, 67].includes(e.keyCode)) || (e.ctrlKey && e.keyCode == 85)) return false;
         };
 
-        // إعدادات مخفية
-        const _0x4f21 = {
+        // إعدادات Firebase
+        const firebaseConfig = {
             apiKey: "AIzaSyBmKtwqJeZukgwyWCK1CiQVptUd3pN2dGk",
             authDomain: "dnu-343ee.firebaseapp.com",
             projectId: "dnu-343ee",
@@ -52,114 +83,189 @@
             messagingSenderId: "1001058110283",
             appId: "1:1001058110283:web:b2d16bbd496d6b7435f6ce"
         };
-        firebase.initializeApp(_0x4f21);
-        const _0xdb = firebase.firestore();
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
 
-        const _0xLOC = { _0xla: 30.7585020, _0xlo: 30.4857720 };
-        const _0xRAD = 200;
+        // إحداثيات الجامعة ونصف القطر
+        const LOC = { lat: 30.7585020, lng: 30.4857720 };
+        const RAD = 200; // بالمتر
 
-        async function _0x5a2b1c() {
-            const _0xn = document.getElementById('stuName').value.trim();
-            const _0xi = document.getElementById('stuId').value.trim();
-            const _0xp = document.getElementById('stuProg').value;
-            const _0xb = document.getElementById('submitBtn');
+        function toggleQuestionBox() {
+            const isChecked = document.getElementById('hasQuestionToggle').checked;
+            const container = document.getElementById('questionContainer');
+            if (isChecked) {
+                container.classList.remove('hidden');
+                document.getElementById('stuQuestion').focus();
+            } else {
+                container.classList.add('hidden');
+            }
+        }
 
-            if(!_0xn || !_0xi || !_0xp) return alert("يرجى إكمال البيانات");
+        async function handleFormSubmit(e) {
+            e.preventDefault();
 
-            if(localStorage.getItem('device_locked')) {
-                return _0x9e1a("⚠️ عذراً، تم تسجيل حضور مسبق من هذا الجهاز.", "bg-amber-100 text-amber-700");
+            const name = document.getElementById('stuName').value.trim();
+            const phone = document.getElementById('stuPhone').value.trim();
+            const natId = document.getElementById('stuNatId').value.trim();
+            const prog = document.getElementById('stuProg').value.trim();
+            const btn = document.getElementById('submitBtn');
+
+            const hasQuestion = document.getElementById('hasQuestionToggle').checked;
+            const question = hasQuestion ? document.getElementById('stuQuestion').value.trim() : '';
+
+            // 1. التحقق من اكتمال البيانات
+            if (!name || !phone || !natId || !prog) {
+                return alert("يرجى إكمال جميع البيانات المطلوبة!");
             }
 
-            _0xb.disabled = true; _0xb.innerText = "جاري التحقق...";
+            if (hasQuestion && !question) {
+                return alert("يرجى كتابة نص السؤال أو إلغاء تحديد خيار طرح سؤال!");
+            }
+
+            // 2. التحقق من صحة رقم الواتساب (11 رقم مصري يبدأ بـ 01)
+            const phoneRegex = /^01[0125][0-9]{8}$/;
+            if (!phoneRegex.test(phone)) {
+                return alert("يرجى إدخال رقم واتساب صحيح مكون من 11 رقم (يبدأ بـ 010 أو 011 أو 012 أو 015)");
+            }
+
+            // 3. التحقق من الرقم القومي (14 رقم)
+            const natIdRegex = /^[0-9]{14}$/;
+            if (!natIdRegex.test(natId)) {
+                return alert("يرجى إدخال رقم قومي صحيح مكون من 14 رقماً");
+            }
+
+            // 4. فحص قفل الجهاز من التسجيل المتكرر
+            if (localStorage.getItem('device_locked')) {
+                return showStatus("⚠️ عذراً، تم تسجيل حضور مسبق من هذا الجهاز.", "bg-amber-100 text-amber-700");
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = `<svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white inline-block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg> جاري التحقق والتسجيل...`;
 
             try {
-                const _0xch = await _0xdb.collection("attendance").where("student_id", "==", _0xi).get();
-                if(!_0xch.empty) {
-                    _0xb.disabled = false; _0xb.innerText = "تسجيل الحضور الآن";
-                    return _0x9e1a("❌ هذا الرقم الجامعي مسجل مسبقاً!", "bg-red-100 text-red-700");
+                // 5. التحقق من عدم تكرار الرقم القومي
+                const natCheck = await db.collection("attendance").where("national_id", "==", natId).get();
+                if (!natCheck.empty) {
+                    btn.disabled = false;
+                    btn.innerText = "تسجيل الحضور الآن";
+                    return showStatus("❌ هذا الرقم القومي مسجل مسبقاً في كشف الحضور!", "bg-red-100 text-red-700");
                 }
 
-                const _0xst = await _0xdb.collection("settings").doc("gps_config").get();
-                const _0xreq = _0xst.exists ? _0xst.data().is_required : true;
+                // 6. التحقق من عدم تكرار رقم الواتساب
+                const phoneCheck = await db.collection("attendance").where("phone", "==", phone).get();
+                if (!phoneCheck.empty) {
+                    btn.disabled = false;
+                    btn.innerText = "تسجيل الحضور الآن";
+                    return showStatus("❌ رقم الواتساب هذا مسجل مسبقاً!", "bg-red-100 text-red-700");
+                }
 
-                if (!_0xreq) {
-                    _0xfinsave(_0xn, _0xi, _0xp);
+                // 7. التحقق من إعدادات الـ GPS في الإدارة
+                const settingsDoc = await db.collection("settings").doc("gps_config").get();
+                const isGpsRequired = settingsDoc.exists ? settingsDoc.data().is_required : true;
+
+                if (!isGpsRequired) {
+                    await finalizeAttendance(name, phone, natId, prog, question);
                 } else {
-                    navigator.geolocation.getCurrentPosition((p) => {
-                        const _0xd = _0xcalc(p.coords.latitude, p.coords.longitude, _0xLOC._0xla, _0xLOC._0xlo);
-                        if(_0xd <= _0xRAD) {
-                            _0xfinsave(_0xn, _0xi, _0xp);
+                    if (!navigator.geolocation) {
+                        alert("متصفحك لا يدعم تحديد الموقع (GPS)");
+                        btn.disabled = false;
+                        btn.innerText = "تسجيل الحضور الآن";
+                        return;
+                    }
+
+                    navigator.geolocation.getCurrentPosition(async (pos) => {
+                        const dist = calcDistance(pos.coords.latitude, pos.coords.longitude, LOC.lat, LOC.lng);
+                        if (dist <= RAD) {
+                            await finalizeAttendance(name, phone, natId, prog, question);
                         } else {
-                            alert("يجب أن تكون داخل الجامعة للتسجيل");
-                            _0xb.disabled = false; _0xb.innerText = "تسجيل الحضور الآن";
+                            alert("يجب أن تكون متواجداً داخل حرم الجامعة لتسجيل الحضور!");
+                            btn.disabled = false;
+                            btn.innerText = "تسجيل الحضور الآن";
                         }
-                    }, () => {
-                        alert("يرجى تفعيل الـ GPS");
-                        _0xb.disabled = false; _0xb.innerText = "تسجيل الحضور الآن";
-                    }, { enableHighAccuracy: true });
+                    }, (err) => {
+                        alert("يرجى تفعيل الـ GPS وإعطاء الإذن للمتصفح لتسجيل الحضور");
+                        btn.disabled = false;
+                        btn.innerText = "تسجيل الحضور الآن";
+                    }, { enableHighAccuracy: true, timeout: 10000 });
                 }
-            } catch(e) { _0xb.disabled = false; }
+            } catch (err) {
+                console.error(err);
+                alert("حدث خطأ أثناء الاتصال بقاعدة البيانات، يرجى المحاولة مرة أخرى.");
+                btn.disabled = false;
+                btn.innerText = "تسجيل الحضور الآن";
+            }
         }
 
-        async function _0xfinsave(_0xn, _0xi, _0xp) {
-            await _0xdb.collection("attendance").add({
-                timestamp: new Date().toLocaleString('ar-EG'),
-                full_name: _0xn,
-                student_id: _0xi,
-                program: _0xp,
+        async function finalizeAttendance(name, phone, natId, prog, question = "") {
+            await db.collection("attendance").add({
+                full_name: name,
+                phone: phone,
+                national_id: natId,
+                student_id: natId, // للتوافقية القديمة
+                program: prog,
+                question: question || "",
+                has_question: !!question,
+                timestamp: new Date().toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' }),
                 created_at: firebase.firestore.FieldValue.serverTimestamp()
             });
+
             localStorage.setItem('device_locked', 'true');
-            _0x9e1a("✅ تم تسجيل حضورك بنجاح", "bg-green-100 text-green-700");
             document.getElementById('formSection').classList.add('hidden');
+
+            if (question) {
+                const adminPhone = "201065509722";
+                const waMessage = `*استفسار جديد من كشف الحضور*\n\n` +
+                    `👤 *اسم الطالب:* ${name}\n` +
+                    `📱 *رقم الواتساب:* ${phone}\n` +
+                    `🆔 *الرقم القومي:* ${natId}\n` +
+                    `🎓 *التخصص:* ${prog}\n\n` +
+                    `❓ *نص السؤال / الاستفسار:*\n${question}`;
+
+                const waUrl = `https://wa.me/${adminPhone}?text=${encodeURIComponent(waMessage)}`;
+
+                showStatusHTML(`
+                    <div class="space-y-3 text-center">
+                        <div class="text-emerald-700 font-black text-lg">✅ تم تسجيل حضورك بنجاح!</div>
+                        <p class="text-xs text-slate-600 font-bold">يرجى الضغط على الزر التالي لإرسال استفسارك مباشرة للمسؤول عبر الواتساب:</p>
+                        <a href="${waUrl}" target="_blank" class="inline-flex items-center justify-center gap-2 w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3.5 px-4 rounded-xl shadow-lg transition">
+                            <span>📲 إرسال السؤال إلى واتساب الآن</span>
+                        </a>
+                        <p class="text-[11px] text-slate-400 font-bold">جاري تحويلك تلقائياً للواتساب خلال لحظات...</p>
+                    </div>
+                `, "bg-emerald-50 border border-emerald-200");
+
+                // تحويل تلقائي بعد 1.5 ثانية
+                setTimeout(() => {
+                    window.location.href = waUrl;
+                }, 1500);
+            } else {
+                showStatus("✅ تم تسجيل حضورك بنجاح! شكراً لك.", "bg-green-100 text-green-700");
+            }
         }
 
-        function _0x9e1a(m, c) {
+        function showStatusHTML(html, classes) {
             const el = document.getElementById('statusMsg');
-            el.innerText = m; el.className = "mt-8 p-5 rounded-2xl font-bold " + c;
+            el.innerHTML = html;
+            el.className = "mt-6 p-5 rounded-2xl font-bold " + classes;
             el.classList.remove('hidden');
         }
 
-        function _0xcalc(l1, o1, l2, o2) {
-            const _0xR = 6371e3;
-            const _0xdla = (l2-l1) * Math.PI/180; const _0xdlo = (o2-o1) * Math.PI/180;
-            const _0xa = Math.sin(_0xdla/2)**2 + Math.cos(l1*Math.PI/180)*Math.cos(l2*Math.PI/180)*Math.sin(_0xdlo/2)**2;
-            return _0xR * 2 * Math.atan2(Math.sqrt(_0xa), Math.sqrt(1-_0xa));
+        function showStatus(msg, classes) {
+            const el = document.getElementById('statusMsg');
+            el.innerText = msg;
+            el.className = "mt-6 p-5 rounded-2xl font-bold " + classes;
+            el.classList.remove('hidden');
         }
 
-        async function handleAttendance() {
-    const lastRegistration = localStorage.getItem('last_attendance_time');
-    const currentTime = new Date().getTime();
-    const oneHour = 60 * 60 * 1000; // ساعة بالملي ثانية
-
-    // 1. التحقق من مرور ساعة
-    if (lastRegistration && (currentTime - lastRegistration < oneHour)) {
-        const remainingMinutes = Math.ceil((oneHour - (currentTime - lastRegistration)) / (60 * 1000));
-        alert(`⚠️ لقد قمت بتسجيل الحضور مسبقاً! \nيرجى الانتظار ${remainingMinutes} دقيقة للمحاولة مرة أخرى.`);
-        return; // إيقاف العملية
-    }
-
-    // 2. كود تسجيل الحضور الأصلي بتاعك (Firebase Add)
-    try {
-        // ... الكود اللي بيبعت البيانات لـ Firebase ...
-        
-        await _db.collection("attendance").add({
-            full_name: nameInput.value,
-            student_id: idInput.value,
-            program: programSelect.value,
-            timestamp: new Date().toLocaleString('ar-EG'),
-            created_at: firebase.firestore.FieldValue.serverTimestamp()
-        });
-
-        // 3. حفظ وقت التسجيل الحالي في الجهاز
-        localStorage.setItem('last_attendance_time', currentTime);
-        
-        alert("✅ تم تسجيل حضورك بنجاح!");
-        
-    } catch (error) {
-        alert("حدث خطأ، حاول مرة أخرى");
-    }
-}
+        function calcDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371e3; // نصف قطر الأرض بالمتر
+            const φ1 = lat1 * Math.PI / 180;
+            const φ2 = lat2 * Math.PI / 180;
+            const Δφ = (lat2 - lat1) * Math.PI / 180;
+            const Δλ = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(Δφ / 2) ** 2 + Math.cos(φ1) * Math.cos(φ2) * Math.sin(Δλ / 2) ** 2;
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        }
     </script>
 </body>
 </html>
