@@ -2,78 +2,293 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <title>لوحة الإدارة | جامعة دمنهور</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم الإدارية | جامعة دمنهور الأهلية</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Cairo', sans-serif; background: #f1f5f9; user-select: none; }
-        .active-gps { background: #1e3a8a !important; color: white; }
-        .inactive-gps { background: #ef4444 !important; color: white; }
-        #adminContent { display: none; }
-        @media print { .no-print { display: none; } }
+        * { font-family: 'Cairo', sans-serif; }
+        body { background-color: #f8fafc; color: #1e293b; }
+        
+        .card-hover { transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card-hover:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -10px rgba(0,0,0,0.08); }
+        
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; padding: 0 !important; }
+            .print-container { box-shadow: none !important; border: none !important; padding: 0 !important; }
+            table { font-size: 10pt !important; }
+            th, td { border: 1px solid #cbd5e1 !important; padding: 6px 8px !important; }
+            .print-header { display: block !important; }
+        }
     </style>
 </head>
-<body class="p-6">
+<body class="min-h-screen antialiased text-slate-800 selection:bg-blue-100 selection:text-blue-900">
 
-    <div id="loginSection" class="fixed inset-0 bg-slate-900 flex items-center justify-center z-50 p-4">
-        <div class="bg-white p-8 rounded-3xl shadow-2xl w-full max-w-md">
-            <div class="text-center mb-8">
-                <h2 class="text-2xl font-black text-slate-800">تسجيل دخول الإدارة</h2>
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900/90 backdrop-blur-md text-white px-5 py-3 rounded-2xl text-sm font-bold shadow-2xl transition-all duration-300 opacity-0 pointer-events-none transform translate-y-4 flex items-center gap-2">
+        <span id="toastIcon">✨</span>
+        <span id="toastMsg">تم الإجراء بنجاح</span>
+    </div>
+
+    <!-- نافذة منبثقة لقراءة السؤال والرد عليه -->
+    <div id="questionModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-slate-100">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                <h3 class="font-black text-slate-900 text-base sm:text-lg flex items-center gap-2">
+                    <span>💬</span>
+                    <span>تفاصيل استفسار الطالب</span>
+                </h3>
+                <button onclick="closeQuestionModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
             </div>
-            <div class="space-y-4">
-                <input type="email" id="u_mail" class="w-full px-4 py-3 rounded-xl border" placeholder="البريد الإلكتروني">
-                <input type="password" id="u_pass" class="w-full px-4 py-3 rounded-xl border" placeholder="كلمة المرور">
-                <button id="l_btn" class="w-full bg-blue-600 text-white font-black py-4 rounded-xl shadow-lg">دخول</button>
-                <p id="e_msg" class="text-red-500 text-center text-sm font-bold hidden">خطأ في البيانات!</p>
+            <div class="space-y-3.5 text-right">
+                <div>
+                    <span class="text-xs font-bold text-slate-400">اسم الطالب:</span>
+                    <p id="modalStudentName" class="font-black text-slate-800 text-sm mt-0.5"></p>
+                </div>
+                <div>
+                    <span class="text-xs font-bold text-slate-400">رقم الواتساب:</span>
+                    <p id="modalStudentPhone" class="font-mono font-bold text-slate-700 text-sm mt-0.5" dir="ltr"></p>
+                </div>
+                <div>
+                    <span class="text-xs font-bold text-slate-400">نص السؤال / الاستفسار:</span>
+                    <div id="modalQuestionText" class="mt-1 p-4 bg-amber-50/60 border border-amber-200/80 rounded-2xl text-slate-800 text-xs font-semibold leading-relaxed max-h-52 overflow-y-auto"></div>
+                </div>
+                <div class="pt-3 flex gap-2">
+                    <a id="modalReplyBtn" href="#" target="_blank" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-center text-xs transition flex items-center justify-center gap-2 shadow-md">
+                        <span>📲</span>
+                        <span>الرد على الطالب عبر الواتساب</span>
+                    </a>
+                    <button onclick="closeQuestionModal()" class="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold rounded-xl text-xs transition">
+                        إغلاق
+                    </button>
+                </div>
             </div>
         </div>
     </div>
 
-    <div id="adminContent" class="max-w-6xl mx-auto">
-        <header class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
-            <div>
-                <h1 class="text-2xl font-black text-slate-800">إدارة الحضور - كشف حي</h1>
-                <p class="font-bold text-slate-500">العدد الحالي: <span id="count" class="text-blue-600 text-xl">0</span></p>
+    <!-- نافذة تسجيل الدخول الفاخرة -->
+    <div id="loginSection" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md border border-slate-100 overflow-hidden relative">
+            <div class="h-2 bg-gradient-to-r from-blue-700 via-indigo-600 to-sky-500"></div>
+
+            <div class="p-8 sm:p-10">
+                <div class="text-center mb-8">
+                    <div class="inline-flex p-3 bg-blue-50/80 rounded-2xl mb-4 ring-8 ring-blue-50/40">
+                        <img src="https://i.postimg.cc/Y2D4WB9D/Untitled-1102202.png" alt="شعار الجامعة" class="h-16 object-contain">
+                    </div>
+                    <h2 class="text-2xl font-black text-slate-800">بوابة الإدارة الإلكترونية</h2>
+                    <p class="text-xs font-bold text-slate-400 mt-1">جامعة دمنهور الأهلية • نظام إدارة الحضور</p>
+                </div>
+
+                <form onsubmit="handleLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1.5 mr-1">البريد الإلكتروني المعتمد</label>
+                        <div class="relative">
+                            <input type="email" id="u_mail" class="w-full px-4 py-3.5 pr-11 rounded-xl border border-slate-200 focus:border-blue-600 focus:ring-4 focus:ring-blue-100 outline-none text-right font-semibold text-sm transition" placeholder="admin@dnu.edu.eg" required>
+                            <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.206"></path></svg>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1.5 mr-1">كلمة المرور السرية</label>
+                        <div class="relative">
+                            <input type="password" id="u_pass" class="w-full px-4 py-3.5 pr-11 pl-11 rounded-xl border border-slate-200 focus:border-blue-600 focus:ring-4 focus:ring-blue-100 outline-none text-right font-semibold text-sm transition" placeholder="••••••••" required>
+                            <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                            </span>
+                            <button type="button" onclick="togglePassVisibility()" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="l_btn" class="w-full bg-[#1e3a8a] hover:bg-blue-900 text-white font-black py-3.5 rounded-xl shadow-lg shadow-blue-900/20 hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-2 mt-2">
+                        <span>تسجيل الدخول للوحة</span>
+                        <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    </button>
+
+                    <div id="e_msg" class="hidden text-red-600 text-center text-xs font-bold bg-red-50 py-2.5 px-4 rounded-xl border border-red-100 flex items-center justify-center gap-1.5">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span>البريد الإلكتروني أو كلمة المرور غير صحيحة!</span>
+                    </div>
+                </form>
             </div>
-            <div class="flex bg-white p-2 rounded-2xl shadow-sm border">
-                <button id="gpsOn" class="px-4 py-2 rounded-xl text-sm font-bold transition">تفعيل GPS</button>
-                <button id="gpsOff" class="px-4 py-2 rounded-xl text-sm font-bold transition">إلغاء GPS</button>
+        </div>
+    </div>
+
+    <!-- لوحة التحكم الإدارية الرئيسية -->
+    <div id="adminContent" class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8" style="display: none;">
+
+        <!-- ترويسة الصفحة الاحترافية -->
+        <header class="bg-white rounded-3xl p-6 mb-6 shadow-sm border border-slate-200/80 card-hover flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 print-container">
+            <div class="flex items-center gap-4">
+                <div class="p-2.5 bg-slate-50 border border-slate-100 rounded-2xl">
+                    <img src="https://i.postimg.cc/Y2D4WB9D/Untitled-1102202.png" alt="Logo" class="h-14 object-contain">
+                </div>
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <h1 class="text-2xl font-black text-slate-900">كشف حضور الطلاب الذكي</h1>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse ml-1.5"></span>
+                            مباشر الآن
+                        </span>
+                    </div>
+                    <p class="text-xs font-bold text-slate-500 mt-1">جامعة دمنهور الأهلية • العام الجامعي 2026 / 2027</p>
+                </div>
             </div>
-            <div class="flex gap-2">
-                <button onclick="window.print()" class="bg-slate-700 text-white px-5 py-2.5 rounded-xl font-bold text-sm no-print">🖨️ طباعة</button>
-                <button id="ex_btn" class="bg-green-600 text-white px-6 py-2 rounded-xl font-bold shadow-md">تصدير Excel</button>
-                <button id="rs_btn" class="bg-red-50 text-red-600 border border-red-100 px-6 py-2 rounded-xl font-bold">تصفير الكل</button>
+
+            <!-- أزرار الإجراءات السريعة -->
+            <div class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto no-print">
+                <button onclick="window.print()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 rounded-xl font-bold text-xs transition flex items-center gap-2 border border-slate-200/60">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    <span>طباعة الكشف</span>
+                </button>
+
+                <button id="ex_btn" onclick="exportToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl font-bold text-xs shadow-md shadow-emerald-600/20 hover:shadow-lg transition flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    <span>تصدير Excel (.xlsx)</span>
+                </button>
+
+                <button id="rs_btn" onclick="resetAllAttendance()" class="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200/80 px-4 py-2.5 rounded-xl font-bold text-xs transition flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    <span>تصفير الكشف</span>
+                </button>
+
+                <button onclick="logout()" class="p-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl transition border border-slate-200/60" title="تسجيل الخروج">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                </button>
             </div>
         </header>
-        <div class="bg-white rounded-2xl shadow-lg overflow-hidden border">
-            <table class="w-full text-center">
-                <thead class="bg-[#6d28d9] text-white font-bold">
-                    <tr>
-                        <th class="p-4 border-l border-white/10">Timestamp</th>
-                        <th class="p-4 border-l border-white/10">اسم الطالب</th>
-                        <th class="p-4 border-l border-white/10">الرقم الجامعي</th>
-                        <th class="p-4">البرنامج</th>
-                    </tr>
-                </thead>
-                <tbody id="tableBody" class="text-slate-700 font-bold bg-white"></tbody>
-            </table>
+
+        <!-- بطاقات الإحصائيات الذكية (4 بطاقات) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 no-print">
+            <!-- بطاقة إجمالي الحضور -->
+            <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm card-hover flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-bold text-slate-400">إجمالي الحضور</span>
+                    <div class="flex items-baseline gap-1.5 mt-1">
+                        <span id="count" class="text-2xl font-black text-[#1e3a8a]">0</span>
+                        <span class="text-[11px] font-bold text-slate-500">طالب</span>
+                    </div>
+                </div>
+                <div class="w-11 h-11 bg-blue-50 text-[#1e3a8a] rounded-2xl flex items-center justify-center">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                </div>
+            </div>
+
+            <!-- بطاقة إجمالي الأسئلة -->
+            <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm card-hover flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-bold text-slate-400">الاستفسارات الواردة</span>
+                    <div class="flex items-baseline gap-1.5 mt-1">
+                        <span id="questionsCount" class="text-2xl font-black text-amber-600">0</span>
+                        <span class="text-[11px] font-bold text-slate-500">سؤال</span>
+                    </div>
+                </div>
+                <div class="w-11 h-11 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                </div>
+            </div>
+
+            <!-- بطاقة التحكم بالنطاق الجغرافي GPS -->
+            <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm card-hover flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-bold text-slate-400">الـ GPS</span>
+                    <div class="mt-1">
+                        <span id="gpsStatusText" class="text-xs font-bold text-slate-700">جاري التحقق...</span>
+                    </div>
+                </div>
+                <div class="flex bg-slate-100 p-1 rounded-2xl border border-slate-200">
+                    <button id="gpsOn" onclick="toggleGPS(true)" class="px-2.5 py-1 rounded-xl text-[11px] font-black transition">تفعيل</button>
+                    <button id="gpsOff" onclick="toggleGPS(false)" class="px-2.5 py-1 rounded-xl text-[11px] font-black transition">إلغاء</button>
+                </div>
+            </div>
+
+            <!-- بطاقة آخر طالب مسجل -->
+            <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm card-hover flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-bold text-slate-400">آخر تسجيل</span>
+                    <div class="mt-1">
+                        <p id="lastStudentName" class="text-xs font-black text-slate-800 truncate max-w-[140px]">لا يوجد حتى الآن</p>
+                        <p id="lastStudentTime" class="text-[10px] font-bold text-slate-400">-</p>
+                    </div>
+                </div>
+                <div class="w-11 h-11 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+            </div>
         </div>
+
+        <!-- شريط البحث والفرز والفلترة -->
+        <div class="bg-white rounded-3xl p-4 mb-6 shadow-sm border border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-4 no-print">
+            <div class="relative w-full sm:w-96">
+                <input type="text" id="searchInput" oninput="filterData()" placeholder="ابحث بالاسم، رقم الواتساب، الرقم القومي، التخصص، أو نص السؤال..." class="w-full bg-slate-50 hover:bg-slate-100/70 focus:bg-white px-4 py-3 pr-11 rounded-2xl border border-slate-200 text-xs font-bold outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition">
+                <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </span>
+            </div>
+
+            <!-- تصفية التخصص والنتائج -->
+            <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
+                <span class="text-xs font-bold text-slate-400">النتائج المعروضة: <span id="filteredCount" class="text-blue-900 font-black">0</span></span>
+            </div>
+        </div>
+
+        <!-- ترويسة مخصصة للطباعة فقط -->
+        <div class="hidden print-header mb-6 pb-4 border-b-2 border-slate-800 text-center">
+            <h2 class="text-2xl font-black">جامعة دمنهور الأهلية</h2>
+            <h3 class="text-lg font-bold text-slate-700">كشف الحضور الرسمي للطلاب</h3>
+            <p class="text-xs text-slate-500 mt-1">تاريخ الاستخراج: <span id="printDate"></span></p>
+        </div>
+
+        <!-- جدول الحضور الراقي -->
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden print-container">
+            <div class="overflow-x-auto">
+                <table class="w-full text-center border-collapse">
+                    <thead>
+                        <tr class="bg-slate-900 text-white text-xs font-extrabold uppercase tracking-wider">
+                            <th class="py-4 px-3 w-12">#</th>
+                            <th class="py-4 px-4 text-right">اسم الطالب</th>
+                            <th class="py-4 px-4">رقم الواتساب</th>
+                            <th class="py-4 px-4">الرقم القومي</th>
+                            <th class="py-4 px-4">التخصص</th>
+                            <th class="py-4 px-4">السؤال / الاستفسار</th>
+                            <th class="py-4 px-4">وقت التسجيل</th>
+                            <th class="py-4 px-3 w-14 no-print">إجراء</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody" class="text-slate-700 font-bold text-xs divide-y divide-slate-100">
+                        <tr>
+                            <td colspan="8" class="py-16 text-slate-400">
+                                <div class="flex flex-col items-center justify-center gap-3">
+                                    <svg class="w-10 h-10 text-slate-300 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+                                    <span class="text-sm font-bold text-slate-500">جاري الاتصال بقاعدة البيانات واسترجاع الحضور...</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
     </div>
 
     <script>
-        // منع اليمين والاختصارات
-        document.oncontextmenu = () => false;
-        document.onkeydown = e => {
-            if (e.keyCode == 123 || (e.ctrlKey && e.shiftKey && [73, 74, 67].includes(e.keyCode)) || (e.ctrlKey && e.keyCode == 85)) return false;
-        };
-
-        // الكود المشفر (المحمي) لعمليات الدخول والبيانات
-        (function(_0x1a2b,_0x3c4d){const _0x5e6f=function(_0x7a8b){while(--_0x7a8b){_0x1a2b['push'](_0x1a2b['shift']());}};_0x5e6f(++_0x3c4d);}(['attendance','student_id','\x61\x64\x6d\x69\x6e\x40\x64\x6e\x75\x2e\x65\x64\x75\x2e\x65\x67','\x31\x33\x32\x30\x30\x36','full_name','timestamp','program','gps_config','settings','is_required'],0x1a4));
-        
-        const _config = {
+        // إعدادات Firebase
+        const firebaseConfig = {
             apiKey: "AIzaSyBmKtwqJeZukgwyWCK1CiQVptUd3pN2dGk",
             authDomain: "dnu-343ee.firebaseapp.com",
             projectId: "dnu-343ee",
@@ -81,54 +296,347 @@
             messagingSenderId: "1001058110283",
             appId: "1:1001058110283:web:b2d16bbd496d6b7435f6ce"
         };
-        firebase.initializeApp(_config);
-        const _db = firebase.firestore();
-        let _list = [];
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
 
-        document.getElementById('l_btn').onclick = function() {
-            const m = document.getElementById('u_mail').value;
-            const p = document.getElementById('u_pass').value;
-            // التحقق من القيم المشفرة (الإيميل والباسورد)
-            if (m === "\x61\x64\x6d\x69\x6e\x40\x64\x6e\x75\x2e\x65\x64\x75\x2e\x65\x67" && p === "\x31\x33\x32\x30\x30\x36") {
-                document.getElementById('loginSection').remove();
+        let allRecords = [];
+
+        // إظهار/إخفاء كلمة المرور
+        function togglePassVisibility() {
+            const passInput = document.getElementById('u_pass');
+            passInput.type = passInput.type === 'password' ? 'text' : 'password';
+        }
+
+        // إشعار Toast لطيف
+        function showToast(msg, icon = '✨') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').innerText = msg;
+            document.getElementById('toastIcon').innerText = icon;
+            toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+            }, 2500);
+        }
+
+        // تسجيل الدخول
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('u_mail').value.trim();
+            const pass = document.getElementById('u_pass').value.trim();
+
+            if (email === "admin@dnu.edu.eg" && pass === "132006") {
+                document.getElementById('loginSection').style.display = 'none';
                 document.getElementById('adminContent').style.display = 'block';
-                _initData();
+                sessionStorage.setItem('admin_logged', 'true');
+                showToast("مرحباً بك في لوحة تحكم إدارة الحضور", "👋");
+                initData();
             } else {
                 document.getElementById('e_msg').classList.remove('hidden');
             }
-        };
+        }
 
-        function _initData() {
-            _db.collection("attendance").orderBy("created_at", "desc").onSnapshot(s => {
-                const b = document.getElementById('tableBody');
-                b.innerHTML = ""; _list = [];
-                s.forEach(doc => {
-                    const d = doc.data(); _list.push(d);
-                    b.innerHTML += `<tr class="border-b"><td class="p-4 text-xs text-slate-400">${d.timestamp}</td><td class="p-4">${d.full_name}</td><td class="p-4 text-blue-900">${d.student_id}</td><td class="p-4 text-purple-700">${d.program}</td></tr>`;
+        // تسجيل الخروج
+        function logout() {
+            sessionStorage.removeItem('admin_logged');
+            location.reload();
+        }
+
+        // استعادة الجلسة
+        if (sessionStorage.getItem('admin_logged') === 'true') {
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('adminContent').style.display = 'block';
+            initData();
+        }
+
+        // فتح نافذة عرض السؤال والرد
+        function openQuestionModal(encodedName, encodedQuestion, phone) {
+            const name = decodeURIComponent(encodedName);
+            const question = decodeURIComponent(encodedQuestion);
+
+            document.getElementById('modalStudentName').innerText = name;
+            document.getElementById('modalStudentPhone').innerText = phone;
+            document.getElementById('modalQuestionText').innerText = question;
+
+            const cleanPhone = phone.replace(/[^0-9]/g, '');
+            const replyMsg = `مرحباً ${name}، بخصوص استفسارك في تسجيل الحضور: "${question}"\n\n`;
+            document.getElementById('modalReplyBtn').href = cleanPhone ? `https://wa.me/2${cleanPhone}?text=${encodeURIComponent(replyMsg)}` : '#';
+
+            const modal = document.getElementById('questionModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeQuestionModal() {
+            const modal = document.getElementById('questionModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // تحميل ومراقبة البيانات الحية من Firestore
+        function initData() {
+            document.getElementById('printDate').innerText = new Date().toLocaleString('ar-EG');
+
+            db.collection("attendance").orderBy("created_at", "desc").onSnapshot(snapshot => {
+                allRecords = [];
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    data.id = doc.id;
+                    allRecords.push(data);
                 });
-                document.getElementById('count').innerText = s.size;
+
+                document.getElementById('count').innerText = allRecords.length;
+                document.getElementById('filteredCount').innerText = allRecords.length;
+
+                // عدد الأسئلة الواردة
+                const qCount = allRecords.filter(r => r.question && r.question.trim().length > 0).length;
+                document.getElementById('questionsCount').innerText = qCount;
+
+                // تحديث بطاقة آخر طالب مسجل
+                if (allRecords.length > 0) {
+                    document.getElementById('lastStudentName').innerText = allRecords[0].full_name || 'بدون اسم';
+                    document.getElementById('lastStudentTime').innerText = allRecords[0].timestamp || 'الآن';
+                } else {
+                    document.getElementById('lastStudentName').innerText = 'لا يوجد حتى الآن';
+                    document.getElementById('lastStudentTime').innerText = '-';
+                }
+
+                renderTable(allRecords);
+            }, error => {
+                console.error("Firestore error:", error);
+                showToast("حدث خطأ أثناء تحميل البيانات", "⚠️");
             });
-            _db.collection("settings").doc("gps_config").onSnapshot(d => { if(d.exists) _upUI(d.data().is_required); });
+
+            // الاستماع لحالة GPS المباشرة
+            db.collection("settings").doc("gps_config").onSnapshot(doc => {
+                if (doc.exists) {
+                    updateGPSUI(doc.data().is_required);
+                }
+            });
         }
 
-        async function _tgGPS(v) { await _db.collection("settings").doc("gps_config").set({ is_required: v }); }
-        document.getElementById('gpsOn').onclick = () => _tgGPS(true);
-        document.getElementById('gpsOff').onclick = () => _tgGPS(false);
-
-        function _upUI(s) {
-            document.getElementById('gpsOn').className = s ? "px-4 py-2 rounded-xl text-sm font-bold active-gps" : "px-4 py-2 rounded-xl text-sm font-bold text-slate-400";
-            document.getElementById('gpsOff').className = !s ? "px-4 py-2 rounded-xl text-sm font-bold inactive-gps" : "px-4 py-2 rounded-xl text-sm font-bold text-slate-400";
+        // توليد لون مميز لأول حرف من الاسم
+        function getAvatarColor(name) {
+            const colors = ['bg-blue-600', 'bg-indigo-600', 'bg-emerald-600', 'bg-purple-600', 'bg-amber-600', 'bg-rose-600', 'bg-teal-600'];
+            let hash = 0;
+            for (let i = 0; i < (name || '').length; i++) {
+                hash = name.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            return colors[Math.abs(hash) % colors.length];
         }
 
-        document.getElementById('ex_btn').onclick = function() {
-            const ws = XLSX.utils.json_to_sheet(_list.map(x => ({ "الاسم": x.full_name, "ID": x.student_id, "البرنامج": x.program, "الوقت": x.timestamp })));
-            const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Data");
-            XLSX.writeFile(wb, "Report.xlsx");
-        };
+        // رسم الجدول بدقة
+        function renderTable(list) {
+            const tbody = document.getElementById('tableBody');
+            document.getElementById('filteredCount').innerText = list.length;
 
-        document.getElementById('rs_btn').onclick = function() {
-            if(confirm("هل أنت متأكد؟")) _db.collection("attendance").get().then(s => s.forEach(d => d.ref.delete()));
-        };
+            if (list.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="py-14 text-slate-400">
+                            <div class="flex flex-col items-center justify-center gap-2">
+                                <span class="text-4xl">📭</span>
+                                <span class="text-sm font-bold text-slate-500">لا توجد بيانات حضور مطابقة للبحث حالياً</span>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = list.map((d, index) => {
+                const name = d.full_name || "-";
+                const phone = d.phone || "-";
+                const natId = d.national_id || d.student_id || "-";
+                const prog = d.program || "-";
+                const time = d.timestamp || "-";
+                const question = d.question ? d.question.trim() : "";
+                const firstLetter = name.trim().charAt(0) || 'ط';
+                const avatarBg = getAvatarColor(name);
+
+                // رابط واتساب مباشر
+                const cleanPhone = phone.replace(/[^0-9]/g, '');
+                const waLink = cleanPhone ? `https://wa.me/2${cleanPhone}` : '#';
+
+                // تنسيق خانة السؤال
+                let questionHtml = `<span class="text-slate-300 font-normal">-</span>`;
+                if (question) {
+                    questionHtml = `
+                        <button onclick="openQuestionModal('${encodeURIComponent(name)}', '${encodeURIComponent(question)}', '${phone}')" class="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200/80 px-2.5 py-1 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition max-w-[150px] truncate shadow-2xs" title="انقر لعرض السؤال والرد على الطالب">
+                            <span>💬</span>
+                            <span class="truncate">${question}</span>
+                        </button>
+                    `;
+                }
+
+                return `
+                    <tr class="hover:bg-blue-50/40 transition-colors duration-150 border-b border-slate-100">
+                        <td class="py-4 px-3 font-mono text-slate-400 text-[11px]">${index + 1}</td>
+                        <td class="py-4 px-4 text-right">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-xl ${avatarBg} text-white font-black text-xs flex items-center justify-center shadow-sm shrink-0">
+                                    ${firstLetter}
+                                </div>
+                                <span class="font-black text-slate-900 text-xs sm:text-sm">${name}</span>
+                            </div>
+                        </td>
+                        <td class="py-4 px-4 font-mono font-bold text-slate-800" dir="ltr">
+                            <div class="inline-flex items-center gap-1.5 bg-slate-50 hover:bg-emerald-50 px-2.5 py-1 rounded-xl border border-slate-200/80 hover:border-emerald-300 transition">
+                                <span>${phone}</span>
+                                <a href="${waLink}" target="_blank" class="text-emerald-600 hover:text-emerald-700 p-0.5" title="مراسلة عبر واتساب">
+                                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+                                </a>
+                            </div>
+                        </td>
+                        <td class="py-4 px-4 font-mono font-black text-blue-900 text-xs" dir="ltr">
+                            <span class="bg-blue-50/70 border border-blue-100 px-2.5 py-1 rounded-xl inline-block tracking-wider">
+                                ${natId}
+                            </span>
+                        </td>
+                        <td class="py-4 px-4">
+                            <span class="bg-indigo-50 border border-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-xs font-black inline-block shadow-2xs">
+                                ${prog}
+                            </span>
+                        </td>
+                        <td class="py-4 px-4">
+                            ${questionHtml}
+                        </td>
+                        <td class="py-4 px-4 text-slate-500 font-bold text-[11px]">
+                            <div class="inline-flex items-center gap-1 bg-slate-50 px-2.5 py-1 rounded-xl border border-slate-100">
+                                <span>🕒</span>
+                                <span>${time}</span>
+                            </div>
+                        </td>
+                        <td class="py-4 px-3 no-print">
+                            <button onclick="deleteRecord('${d.id}', '${name.replace(/'/g, "\\'")}')" class="text-slate-400 hover:text-red-600 hover:bg-red-50 p-2 rounded-xl transition" title="حذف هذا السجل">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // فلترة البيانات بالبحث
+        function filterData() {
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+            if (!query) {
+                renderTable(allRecords);
+                return;
+            }
+            const filtered = allRecords.filter(item => {
+                const name = (item.full_name || '').toLowerCase();
+                const phone = (item.phone || '').toLowerCase();
+                const natId = (item.national_id || item.student_id || '').toLowerCase();
+                const prog = (item.program || '').toLowerCase();
+                const qText = (item.question || '').toLowerCase();
+                return name.includes(query) || phone.includes(query) || natId.includes(query) || prog.includes(query) || qText.includes(query);
+            });
+            renderTable(filtered);
+        }
+
+        // التحكم بحالة GPS
+        async function toggleGPS(status) {
+            try {
+                await db.collection("settings").doc("gps_config").set({ is_required: status });
+                showToast(status ? "تم تفعيل التحقق من GPS للطلاب" : "تم إلغاء شرط الـ GPS مؤقتاً", "🛰️");
+            } catch (e) {
+                alert("تعذر تغيير إعدادات GPS: " + e.message);
+            }
+        }
+
+        function updateGPSUI(isRequired) {
+            const btnOn = document.getElementById('gpsOn');
+            const btnOff = document.getElementById('gpsOff');
+            const statusText = document.getElementById('gpsStatusText');
+
+            if (isRequired) {
+                btnOn.className = "px-2.5 py-1 rounded-xl text-[11px] font-black transition bg-[#1e3a8a] text-white shadow-sm";
+                btnOff.className = "px-2.5 py-1 rounded-xl text-[11px] font-black transition text-slate-400 hover:text-slate-600";
+                statusText.innerHTML = '<span class="text-emerald-600 flex items-center gap-1">● مفعّل</span>';
+            } else {
+                btnOn.className = "px-2.5 py-1 rounded-xl text-[11px] font-black transition text-slate-400 hover:text-slate-600";
+                btnOff.className = "px-2.5 py-1 rounded-xl text-[11px] font-black transition bg-red-500 text-white shadow-sm";
+                statusText.innerHTML = '<span class="text-red-500 flex items-center gap-1">○ معطّل</span>';
+            }
+        }
+
+        // تصدير البيانات إلى ملف Excel منسق
+        function exportToExcel() {
+            if (allRecords.length === 0) {
+                showToast("لا توجد بيانات حضور لتصديرها!", "⚠️");
+                return;
+            }
+
+            const exportData = allRecords.map((x, i) => ({
+                "م": i + 1,
+                "اسم الطالب": x.full_name || "",
+                "رقم الواتساب": x.phone || "",
+                "الرقم القومي": x.national_id || x.student_id || "",
+                "التخصص": x.program || "",
+                "السؤال / الاستفسار": x.question || "لا يوجد",
+                "وقت وتاريخ التسجيل": x.timestamp || ""
+            }));
+
+            const ws = XLSX.utils.json_to_sheet(exportData);
+
+            // أبعاد الأعمدة
+            ws['!cols'] = [
+                { wch: 6 },   // م
+                { wch: 28 },  // اسم الطالب
+                { wch: 16 },  // رقم الواتساب
+                { wch: 20 },  // الرقم القومي
+                { wch: 20 },  // التخصص
+                { wch: 35 },  // السؤال / الاستفسار
+                { wch: 25 }   // وقت التسجيل
+            ];
+
+            // اتجاه الشيت من اليمين لليسار
+            if (!ws['!views']) ws['!views'] = [];
+            ws['!views'].push({ RTL: true });
+
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "كشف حضور الطلاب");
+
+            const today = new Date().toISOString().slice(0, 10);
+            XLSX.writeFile(wb, `كشف_حضور_الطلاب_${today}.xlsx`);
+            showToast("تم تنزيل ملف Excel بنجاح", "📊");
+        }
+
+        // حذف طالب محدد
+        async function deleteRecord(docId, studentName) {
+            if (confirm(`هل أنت متأكد من حذف حضور الطالب:\n"${studentName}"؟`)) {
+                try {
+                    await db.collection("attendance").doc(docId).delete();
+                    showToast("تم حذف سجل الطالب بنجاح", "🗑️");
+                } catch (e) {
+                    alert("حدث خطأ أثناء الحذف: " + e.message);
+                }
+            }
+        }
+
+        // تصفير كل الكشف
+        async function resetAllAttendance() {
+            if (!confirm("⚠️ تحذير شديد الأهمية:\nهل أنت متأكد تماماً من تصفير كشف الحضور ومسح جميع الطلاب؟\nلا يمكن التراجع عن هذا الإجراء!")) {
+                return;
+            }
+            try {
+                const snapshot = await db.collection("attendance").get();
+                if (snapshot.empty) {
+                    showToast("الكشف فارغ بالفعل!", "ℹ️");
+                    return;
+                }
+                const batch = db.batch();
+                snapshot.docs.forEach(doc => {
+                    batch.delete(doc.ref);
+                });
+                await batch.commit();
+                showToast("تم تصفير كشف الحضور بنجاح", "🧹");
+            } catch (e) {
+                alert("حدث خطأ أثناء التصفير: " + e.message);
+            }
+        }
     </script>
 </body>
 </html>
