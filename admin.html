@@ -39,44 +39,6 @@
         <span id="toastMsg">تم الإجراء بنجاح</span>
     </div>
 
-    <!-- نافذة منبثقة لقراءة السؤال والرد عليه -->
-    <div id="questionModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-slate-100">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-                <h3 class="font-black text-slate-900 text-base sm:text-lg flex items-center gap-2">
-                    <span>💬</span>
-                    <span>تفاصيل استفسار الطالب</span>
-                </h3>
-                <button onclick="closeQuestionModal()" class="text-slate-400 hover:text-slate-600 p-1">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                </button>
-            </div>
-            <div class="space-y-3.5 text-right">
-                <div>
-                    <span class="text-xs font-bold text-slate-400">اسم الطالب:</span>
-                    <p id="modalStudentName" class="font-black text-slate-800 text-sm mt-0.5"></p>
-                </div>
-                <div>
-                    <span class="text-xs font-bold text-slate-400">رقم الواتساب:</span>
-                    <p id="modalStudentPhone" class="font-mono font-bold text-slate-700 text-sm mt-0.5" dir="ltr"></p>
-                </div>
-                <div>
-                    <span class="text-xs font-bold text-slate-400">نص السؤال / الاستفسار:</span>
-                    <div id="modalQuestionText" class="mt-1 p-4 bg-amber-50/60 border border-amber-200/80 rounded-2xl text-slate-800 text-xs font-semibold leading-relaxed max-h-52 overflow-y-auto"></div>
-                </div>
-                <div class="pt-3 flex gap-2">
-                    <a id="modalReplyBtn" href="#" target="_blank" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-center text-xs transition flex items-center justify-center gap-2 shadow-md">
-                        <span>📲</span>
-                        <span>الرد على الطالب عبر الواتساب</span>
-                    </a>
-                    <button onclick="closeQuestionModal()" class="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold rounded-xl text-xs transition">
-                        إغلاق
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- نافذة تسجيل الدخول الفاخرة -->
     <div id="loginSection" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center z-50 p-4">
         <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md border border-slate-100 overflow-hidden relative">
@@ -173,8 +135,8 @@
             </div>
         </header>
 
-        <!-- بطاقات الإحصائيات الذكية (4 بطاقات) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 no-print">
+        <!-- بطاقات الإحصائيات الذكية (3 بطاقات) -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6 no-print">
             <!-- بطاقة إجمالي الحضور -->
             <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm card-hover flex items-center justify-between">
                 <div>
@@ -189,31 +151,18 @@
                 </div>
             </div>
 
-            <!-- بطاقة إجمالي الأسئلة -->
+            <!-- بطاقة توزيع البرامج -->
             <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm card-hover flex items-center justify-between">
                 <div>
-                    <span class="text-xs font-bold text-slate-400">الاستفسارات الواردة</span>
-                    <div class="flex items-baseline gap-1.5 mt-1">
-                        <span id="questionsCount" class="text-2xl font-black text-amber-600">0</span>
-                        <span class="text-[11px] font-bold text-slate-500">سؤال</span>
+                    <span class="text-xs font-bold text-slate-400">توزيع البرامج</span>
+                    <div class="flex flex-wrap items-center gap-2 mt-1.5 text-[11px] font-black">
+                        <span class="bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-lg border border-indigo-100">ذكاء: <span id="countAI">0</span></span>
+                        <span class="bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-lg border border-emerald-100">سيبراني: <span id="countCyber">0</span></span>
+                        <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-lg border border-slate-200">آخر: <span id="countOther">0</span></span>
                     </div>
                 </div>
-                <div class="w-11 h-11 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
-                </div>
-            </div>
-
-            <!-- بطاقة التحكم بالنطاق الجغرافي GPS -->
-            <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm card-hover flex items-center justify-between">
-                <div>
-                    <span class="text-xs font-bold text-slate-400">الـ GPS</span>
-                    <div class="mt-1">
-                        <span id="gpsStatusText" class="text-xs font-bold text-slate-700">جاري التحقق...</span>
-                    </div>
-                </div>
-                <div class="flex bg-slate-100 p-1 rounded-2xl border border-slate-200">
-                    <button id="gpsOn" onclick="toggleGPS(true)" class="px-2.5 py-1 rounded-xl text-[11px] font-black transition">تفعيل</button>
-                    <button id="gpsOff" onclick="toggleGPS(false)" class="px-2.5 py-1 rounded-xl text-[11px] font-black transition">إلغاء</button>
+                <div class="w-11 h-11 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
                 </div>
             </div>
 
@@ -222,7 +171,7 @@
                 <div>
                     <span class="text-xs font-bold text-slate-400">آخر تسجيل</span>
                     <div class="mt-1">
-                        <p id="lastStudentName" class="text-xs font-black text-slate-800 truncate max-w-[140px]">لا يوجد حتى الآن</p>
+                        <p id="lastStudentName" class="text-xs font-black text-slate-800 truncate max-w-[160px]">لا يوجد حتى الآن</p>
                         <p id="lastStudentTime" class="text-[10px] font-bold text-slate-400">-</p>
                     </div>
                 </div>
@@ -232,18 +181,98 @@
             </div>
         </div>
 
+        <!-- لوحة التحكم بالنطاق الجغرافي للقاعة (GPS) -->
+        <div class="bg-white rounded-3xl p-5 sm:p-6 mb-6 border border-slate-200/80 shadow-sm no-print">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 mb-4 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 bg-blue-50 text-[#1e3a8a] rounded-2xl flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h2 class="text-sm sm:text-base font-black text-slate-900">النطاق الجغرافي للقاعة (GPS)</h2>
+                            <span id="gpsStatusText" class="text-xs font-bold text-slate-500">جاري التحقق...</span>
+                        </div>
+                        <p class="text-[11px] font-bold text-slate-400 mt-0.5">حدد موقعك وأنت داخل القاعة واضبط المسافة المسموح بها للتسجيل</p>
+                    </div>
+                </div>
+
+                <div class="flex bg-slate-100 p-1 rounded-2xl border border-slate-200 self-start sm:self-center">
+                    <button id="gpsOn" onclick="toggleGPS(true)" class="px-3.5 py-1.5 rounded-xl text-xs font-black transition">تفعيل GPS</button>
+                    <button id="gpsOff" onclick="toggleGPS(false)" class="px-3.5 py-1.5 rounded-xl text-xs font-black transition">إلغاء GPS</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-center">
+                <!-- تحديد موقع القاعة الحالي -->
+                <div class="bg-slate-50/80 rounded-2xl p-4 border border-slate-200/70 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <button id="captureLocBtn" onclick="captureHallLocation()" class="bg-[#1e3a8a] hover:bg-blue-900 text-white px-4 py-2.5 rounded-xl font-black text-xs shadow-md shadow-blue-900/15 transition flex items-center justify-center gap-2">
+                            <span>📍</span>
+                            <span>تحديد موقعي الحالي كمركز القاعة</span>
+                        </button>
+                        <a id="gpsMapLink" href="#" target="_blank" class="text-xs font-bold text-blue-700 hover:text-blue-900 bg-white border border-blue-100 px-3 py-2 rounded-xl text-center transition">
+                            عرض على الخريطة 🗺️
+                        </a>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold text-slate-500">
+                        <span class="bg-white px-2.5 py-1 rounded-lg border border-slate-200/80 font-mono text-slate-700" dir="ltr" id="gpsCoordsText">30.758502, 30.485772</span>
+                        <span id="gpsUpdatedMeta" class="text-slate-400">الموقع الافتراضي للجامعة</span>
+                    </div>
+                </div>
+
+                <!-- التحكم في المسافة المسموح بها بالمتر -->
+                <div class="bg-slate-50/80 rounded-2xl p-4 border border-slate-200/70 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="gpsRadiusInput" class="text-xs font-black text-slate-700">المساحة المسموح بها (نصف القطر بالمتر):</label>
+                        <span class="text-xs font-black text-[#1e3a8a] bg-blue-50 border border-blue-100 px-2.5 py-0.5 rounded-lg">
+                            الحالي: <span id="currentRadiusLabel">200</span> متر
+                        </span>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <button type="button" data-radius="30" onclick="saveRadius(30)" class="radius-preset px-2.5 py-1.5 rounded-xl text-[11px] font-black border border-slate-200 bg-white text-slate-600 hover:border-blue-400 transition">30م</button>
+                            <button type="button" data-radius="50" onclick="saveRadius(50)" class="radius-preset px-2.5 py-1.5 rounded-xl text-[11px] font-black border border-slate-200 bg-white text-slate-600 hover:border-blue-400 transition">50م</button>
+                            <button type="button" data-radius="100" onclick="saveRadius(100)" class="radius-preset px-2.5 py-1.5 rounded-xl text-[11px] font-black border border-slate-200 bg-white text-slate-600 hover:border-blue-400 transition">100م</button>
+                            <button type="button" data-radius="200" onclick="saveRadius(200)" class="radius-preset px-2.5 py-1.5 rounded-xl text-[11px] font-black border border-slate-200 bg-white text-slate-600 hover:border-blue-400 transition">200م</button>
+                            <button type="button" data-radius="500" onclick="saveRadius(500)" class="radius-preset px-2.5 py-1.5 rounded-xl text-[11px] font-black border border-slate-200 bg-white text-slate-600 hover:border-blue-400 transition">500م</button>
+                        </div>
+
+                        <div class="flex items-center gap-1.5 mr-auto">
+                            <input type="number" id="gpsRadiusInput" min="10" max="5000" step="5" value="200" dir="ltr" class="w-24 bg-white px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-black text-center text-slate-800 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100" placeholder="متر">
+                            <button type="button" onclick="saveRadius()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-black shadow-sm transition">
+                                حفظ
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- شريط البحث والفرز والفلترة -->
-        <div class="bg-white rounded-3xl p-4 mb-6 shadow-sm border border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-4 no-print">
-            <div class="relative w-full sm:w-96">
-                <input type="text" id="searchInput" oninput="filterData()" placeholder="ابحث بالاسم، رقم الواتساب، الرقم القومي، التخصص، أو نص السؤال..." class="w-full bg-slate-50 hover:bg-slate-100/70 focus:bg-white px-4 py-3 pr-11 rounded-2xl border border-slate-200 text-xs font-bold outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition">
+        <div class="bg-white rounded-3xl p-4 mb-6 shadow-sm border border-slate-200/80 flex flex-col lg:flex-row items-center justify-between gap-4 no-print">
+            <div class="relative w-full lg:w-96">
+                <input type="text" id="searchInput" oninput="filterData()" placeholder="ابحث بالاسم، الرقم الجامعي، البرنامج، الكلية، أو المستوى..." class="w-full bg-slate-50 hover:bg-slate-100/70 focus:bg-white px-4 py-3 pr-11 rounded-2xl border border-slate-200 text-xs font-bold outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition">
                 <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                 </span>
             </div>
 
-            <!-- تصفية التخصص والنتائج -->
-            <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
-                <span class="text-xs font-bold text-slate-400">النتائج المعروضة: <span id="filteredCount" class="text-blue-900 font-black">0</span></span>
+            <!-- تصفية البرنامج والمستوى والنتائج -->
+            <div class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto justify-between lg:justify-end">
+                <select id="programFilter" onchange="filterData()" class="bg-slate-50 hover:bg-slate-100/70 focus:bg-white px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 outline-none focus:border-blue-600 transition cursor-pointer">
+                    <option value="">كل البرامج</option>
+                    <option value="الذكاء الاصطناعي">الذكاء الاصطناعي</option>
+                    <option value="الأمن السيبراني">الأمن السيبراني</option>
+                    <option value="آخر">آخر</option>
+                </select>
+                <select id="levelFilter" onchange="filterData()" class="bg-slate-50 hover:bg-slate-100/70 focus:bg-white px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 outline-none focus:border-blue-600 transition cursor-pointer">
+                    <option value="">كل المستويات</option>
+                    <option value="الأول">المستوى الأول</option>
+                    <option value="الثاني">المستوى الثاني</option>
+                </select>
+                <span class="text-xs font-bold text-slate-400 mr-1">النتائج المعروضة: <span id="filteredCount" class="text-blue-900 font-black">0</span></span>
             </div>
         </div>
 
@@ -261,18 +290,17 @@
                     <thead>
                         <tr class="bg-slate-900 text-white text-xs font-extrabold uppercase tracking-wider">
                             <th class="py-4 px-3 w-12">#</th>
-                            <th class="py-4 px-4 text-right">اسم الطالب</th>
-                            <th class="py-4 px-4">رقم الواتساب</th>
-                            <th class="py-4 px-4">الرقم القومي</th>
-                            <th class="py-4 px-4">التخصص</th>
-                            <th class="py-4 px-4">السؤال / الاستفسار</th>
+                            <th class="py-4 px-4 text-right">الاسم بالكامل</th>
+                            <th class="py-4 px-4">الرقم الجامعي</th>
+                            <th class="py-4 px-4">البرنامج / الكلية</th>
+                            <th class="py-4 px-4">المستوى</th>
                             <th class="py-4 px-4">وقت التسجيل</th>
                             <th class="py-4 px-3 w-14 no-print">إجراء</th>
                         </tr>
                     </thead>
                     <tbody id="tableBody" class="text-slate-700 font-bold text-xs divide-y divide-slate-100">
                         <tr>
-                            <td colspan="8" class="py-16 text-slate-400">
+                            <td colspan="7" class="py-16 text-slate-400">
                                 <div class="flex flex-col items-center justify-center gap-3">
                                     <svg class="w-10 h-10 text-slate-300 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
                                     <span class="text-sm font-bold text-slate-500">جاري الاتصال بقاعدة البيانات واسترجاع الحضور...</span>
@@ -350,28 +378,25 @@
             initData();
         }
 
-        // فتح نافذة عرض السؤال والرد
-        function openQuestionModal(encodedName, encodedQuestion, phone) {
-            const name = decodeURIComponent(encodedName);
-            const question = decodeURIComponent(encodedQuestion);
-
-            document.getElementById('modalStudentName').innerText = name;
-            document.getElementById('modalStudentPhone').innerText = phone;
-            document.getElementById('modalQuestionText').innerText = question;
-
-            const cleanPhone = phone.replace(/[^0-9]/g, '');
-            const replyMsg = `مرحباً ${name}، بخصوص استفسارك في تسجيل الحضور: "${question}"\n\n`;
-            document.getElementById('modalReplyBtn').href = cleanPhone ? `https://wa.me/2${cleanPhone}?text=${encodeURIComponent(replyMsg)}` : '#';
-
-            const modal = document.getElementById('questionModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+        // حماية النصوص عند العرض في HTML
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
 
-        function closeQuestionModal() {
-            const modal = document.getElementById('questionModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+        // الإعدادات الافتراضية للموقع الجغرافي
+        const DEFAULT_GPS = { lat: 30.7585020, lng: 30.4857720, radius: 200, is_required: true };
+
+        // استخراج تصنيف البرنامج واسم الكلية (في حالة آخر)
+        function parseProgramInfo(item) {
+            const rawProg = (item.program || '').trim();
+            const category = item.program_category || (rawProg.startsWith('آخر') ? 'آخر' : (rawProg || '-'));
+            const otherFaculty = (item.other_faculty || (rawProg.startsWith('آخر - ') ? rawProg.slice(6) : '')).trim();
+            return { rawProg: rawProg || '-', category, otherFaculty };
         }
 
         // تحميل ومراقبة البيانات الحية من Firestore
@@ -387,11 +412,18 @@
                 });
 
                 document.getElementById('count').innerText = allRecords.length;
-                document.getElementById('filteredCount').innerText = allRecords.length;
 
-                // عدد الأسئلة الواردة
-                const qCount = allRecords.filter(r => r.question && r.question.trim().length > 0).length;
-                document.getElementById('questionsCount').innerText = qCount;
+                // توزيع البرامج
+                let aiCount = 0, cyberCount = 0, otherCount = 0;
+                allRecords.forEach(r => {
+                    const info = parseProgramInfo(r);
+                    if (info.category === 'الذكاء الاصطناعي') aiCount++;
+                    else if (info.category === 'الأمن السيبراني') cyberCount++;
+                    else if (info.category === 'آخر') otherCount++;
+                });
+                document.getElementById('countAI').innerText = aiCount;
+                document.getElementById('countCyber').innerText = cyberCount;
+                document.getElementById('countOther').innerText = otherCount;
 
                 // تحديث بطاقة آخر طالب مسجل
                 if (allRecords.length > 0) {
@@ -402,17 +434,20 @@
                     document.getElementById('lastStudentTime').innerText = '-';
                 }
 
-                renderTable(allRecords);
+                filterData();
             }, error => {
                 console.error("Firestore error:", error);
                 showToast("حدث خطأ أثناء تحميل البيانات", "⚠️");
             });
 
-            // الاستماع لحالة GPS المباشرة
+            // الاستماع لإعدادات GPS والموقع والمسافة المباشرة
             db.collection("settings").doc("gps_config").onSnapshot(doc => {
-                if (doc.exists) {
-                    updateGPSUI(doc.data().is_required);
-                }
+                const data = doc.exists ? doc.data() : {};
+                const isRequired = data.is_required !== undefined ? data.is_required : DEFAULT_GPS.is_required;
+                const lat = typeof data.lat === 'number' ? data.lat : DEFAULT_GPS.lat;
+                const lng = typeof data.lng === 'number' ? data.lng : DEFAULT_GPS.lng;
+                const radius = typeof data.radius === 'number' && data.radius > 0 ? data.radius : DEFAULT_GPS.radius;
+                updateGPSUI(isRequired, lat, lng, radius, data.accuracy, data.location_updated_at);
             });
         }
 
@@ -426,6 +461,13 @@
             return colors[Math.abs(hash) % colors.length];
         }
 
+        // تنسيق شارة البرنامج
+        function getProgramBadgeClass(category) {
+            if (category === 'الذكاء الاصطناعي') return 'bg-indigo-50 border-indigo-100 text-indigo-700';
+            if (category === 'الأمن السيبراني') return 'bg-emerald-50 border-emerald-100 text-emerald-700';
+            return 'bg-slate-100 border-slate-200 text-slate-700';
+        }
+
         // رسم الجدول بدقة
         function renderTable(list) {
             const tbody = document.getElementById('tableBody');
@@ -434,7 +476,7 @@
             if (list.length === 0) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="8" class="py-14 text-slate-400">
+                        <td colspan="7" class="py-14 text-slate-400">
                             <div class="flex flex-col items-center justify-center gap-2">
                                 <span class="text-4xl">📭</span>
                                 <span class="text-sm font-bold text-slate-500">لا توجد بيانات حضور مطابقة للبحث حالياً</span>
@@ -447,28 +489,20 @@
 
             tbody.innerHTML = list.map((d, index) => {
                 const name = d.full_name || "-";
-                const phone = d.phone || "-";
-                const natId = d.national_id || d.student_id || "-";
-                const prog = d.program || "-";
+                const studentId = d.student_id || d.national_id || "-";
+                const { category, otherFaculty } = parseProgramInfo(d);
+                const level = d.level || "-";
                 const time = d.timestamp || "-";
-                const question = d.question ? d.question.trim() : "";
                 const firstLetter = name.trim().charAt(0) || 'ط';
                 const avatarBg = getAvatarColor(name);
+                const progBadgeClass = getProgramBadgeClass(category);
 
-                // رابط واتساب مباشر
-                const cleanPhone = phone.replace(/[^0-9]/g, '');
-                const waLink = cleanPhone ? `https://wa.me/2${cleanPhone}` : '#';
-
-                // تنسيق خانة السؤال
-                let questionHtml = `<span class="text-slate-300 font-normal">-</span>`;
-                if (question) {
-                    questionHtml = `
-                        <button onclick="openQuestionModal('${encodeURIComponent(name)}', '${encodeURIComponent(question)}', '${phone}')" class="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200/80 px-2.5 py-1 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition max-w-[150px] truncate shadow-2xs" title="انقر لعرض السؤال والرد على الطالب">
-                            <span>💬</span>
-                            <span class="truncate">${question}</span>
-                        </button>
-                    `;
-                }
+                const progHtml = (category === 'آخر' && otherFaculty)
+                    ? `<div class="inline-flex flex-wrap items-center justify-center gap-1.5">
+                            <span class="${progBadgeClass} border px-2.5 py-0.5 rounded-full text-[11px] font-black">آخر</span>
+                            <span class="bg-amber-50 border border-amber-200 text-amber-800 px-2.5 py-0.5 rounded-full text-xs font-black">🏛️ ${escapeHtml(otherFaculty)}</span>
+                       </div>`
+                    : `<span class="${progBadgeClass} border px-3 py-1 rounded-full text-xs font-black inline-block shadow-2xs">${escapeHtml(category)}</span>`;
 
                 return `
                     <tr class="hover:bg-blue-50/40 transition-colors duration-150 border-b border-slate-100">
@@ -476,40 +510,32 @@
                         <td class="py-4 px-4 text-right">
                             <div class="flex items-center gap-3">
                                 <div class="w-8 h-8 rounded-xl ${avatarBg} text-white font-black text-xs flex items-center justify-center shadow-sm shrink-0">
-                                    ${firstLetter}
+                                    ${escapeHtml(firstLetter)}
                                 </div>
-                                <span class="font-black text-slate-900 text-xs sm:text-sm">${name}</span>
-                            </div>
-                        </td>
-                        <td class="py-4 px-4 font-mono font-bold text-slate-800" dir="ltr">
-                            <div class="inline-flex items-center gap-1.5 bg-slate-50 hover:bg-emerald-50 px-2.5 py-1 rounded-xl border border-slate-200/80 hover:border-emerald-300 transition">
-                                <span>${phone}</span>
-                                <a href="${waLink}" target="_blank" class="text-emerald-600 hover:text-emerald-700 p-0.5" title="مراسلة عبر واتساب">
-                                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
-                                </a>
+                                <span class="font-black text-slate-900 text-xs sm:text-sm">${escapeHtml(name)}</span>
                             </div>
                         </td>
                         <td class="py-4 px-4 font-mono font-black text-blue-900 text-xs" dir="ltr">
                             <span class="bg-blue-50/70 border border-blue-100 px-2.5 py-1 rounded-xl inline-block tracking-wider">
-                                ${natId}
+                                ${escapeHtml(studentId)}
                             </span>
                         </td>
                         <td class="py-4 px-4">
-                            <span class="bg-indigo-50 border border-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-xs font-black inline-block shadow-2xs">
-                                ${prog}
-                            </span>
+                            ${progHtml}
                         </td>
                         <td class="py-4 px-4">
-                            ${questionHtml}
+                            <span class="bg-sky-50 border border-sky-100 text-sky-800 px-3 py-1 rounded-full text-xs font-black inline-block shadow-2xs">
+                                ${escapeHtml(level)}
+                            </span>
                         </td>
                         <td class="py-4 px-4 text-slate-500 font-bold text-[11px]">
                             <div class="inline-flex items-center gap-1 bg-slate-50 px-2.5 py-1 rounded-xl border border-slate-100">
                                 <span>🕒</span>
-                                <span>${time}</span>
+                                <span>${escapeHtml(time)}</span>
                             </div>
                         </td>
                         <td class="py-4 px-3 no-print">
-                            <button onclick="deleteRecord('${d.id}', '${name.replace(/'/g, "\\'")}')" class="text-slate-400 hover:text-red-600 hover:bg-red-50 p-2 rounded-xl transition" title="حذف هذا السجل">
+                            <button onclick="deleteRecord('${d.id}', decodeURIComponent('${encodeURIComponent(name)}'))" class="text-slate-400 hover:text-red-600 hover:bg-red-50 p-2 rounded-xl transition" title="حذف هذا السجل">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                             </button>
                         </td>
@@ -518,48 +544,152 @@
             }).join('');
         }
 
-        // فلترة البيانات بالبحث
+        // فلترة البيانات بالبحث والقوائم
         function filterData() {
             const query = document.getElementById('searchInput').value.trim().toLowerCase();
-            if (!query) {
-                renderTable(allRecords);
-                return;
-            }
+            const progFilter = document.getElementById('programFilter').value;
+            const levelFilter = document.getElementById('levelFilter').value;
+
             const filtered = allRecords.filter(item => {
                 const name = (item.full_name || '').toLowerCase();
-                const phone = (item.phone || '').toLowerCase();
-                const natId = (item.national_id || item.student_id || '').toLowerCase();
-                const prog = (item.program || '').toLowerCase();
-                const qText = (item.question || '').toLowerCase();
-                return name.includes(query) || phone.includes(query) || natId.includes(query) || prog.includes(query) || qText.includes(query);
+                const studentId = (item.student_id || item.national_id || '').toLowerCase();
+                const { rawProg, category, otherFaculty } = parseProgramInfo(item);
+                const level = item.level || '';
+
+                const matchesQuery = !query ||
+                    name.includes(query) ||
+                    studentId.includes(query) ||
+                    rawProg.toLowerCase().includes(query) ||
+                    otherFaculty.toLowerCase().includes(query) ||
+                    level.toLowerCase().includes(query);
+
+                const matchesProg = !progFilter || category === progFilter;
+                const matchesLevel = !levelFilter || level === levelFilter;
+
+                return matchesQuery && matchesProg && matchesLevel;
             });
+
             renderTable(filtered);
         }
 
-        // التحكم بحالة GPS
+        // التحكم بحالة GPS (مع الحفاظ على الموقع والمسافة المحفوظة)
         async function toggleGPS(status) {
             try {
-                await db.collection("settings").doc("gps_config").set({ is_required: status });
+                await db.collection("settings").doc("gps_config").set({ is_required: status }, { merge: true });
                 showToast(status ? "تم تفعيل التحقق من GPS للطلاب" : "تم إلغاء شرط الـ GPS مؤقتاً", "🛰️");
             } catch (e) {
                 alert("تعذر تغيير إعدادات GPS: " + e.message);
             }
         }
 
-        function updateGPSUI(isRequired) {
+        // التقاط الموقع الحالي للأدمن وهو واقف في القاعة وحفظه كمركز للنطاق
+        function captureHallLocation() {
+            if (!navigator.geolocation) {
+                return alert("متصفحك لا يدعم تحديد الموقع (GPS)");
+            }
+
+            const btn = document.getElementById('captureLocBtn');
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<svg class="animate-spin h-4 w-4 text-white inline-block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg> <span>جاري التقاط موقع القاعة بدقة...</span>`;
+
+            navigator.geolocation.getCurrentPosition(async (pos) => {
+                try {
+                    const lat = pos.coords.latitude;
+                    const lng = pos.coords.longitude;
+                    const accuracy = Math.round(pos.coords.accuracy || 0);
+                    const updatedAt = new Date().toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' });
+
+                    await db.collection("settings").doc("gps_config").set({
+                        lat,
+                        lng,
+                        accuracy,
+                        location_updated_at: updatedAt
+                    }, { merge: true });
+
+                    if (accuracy > 50) {
+                        showToast(`تم حفظ موقع القاعة (دقة الإشارة ±${accuracy}م - يُنصح بزيادة المسافة المسموحة)`, "📍");
+                    } else {
+                        showToast(`تم تحديد موقع القاعة بنجاح (الدقة ±${accuracy} متر)`, "📍");
+                    }
+                } catch (e) {
+                    alert("تعذر حفظ موقع القاعة: " + e.message);
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = originalHtml;
+                }
+            }, (err) => {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+                if (err.code === 1) {
+                    alert("تم رفض إذن الموقع. يرجى السماح للمتصفح بالوصول إلى الـ GPS من الإعدادات.");
+                } else if (err.code === 2) {
+                    alert("تعذر تحديد موقعك حالياً. تأكد من تفعيل خدمة الموقع (GPS) على جهازك.");
+                } else {
+                    alert("انتهت مهلة التقاط الموقع. حاول الاقتراب من نافذة أو المحاولة مرة أخرى.");
+                }
+            }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+        }
+
+        // حفظ المساحة الجغرافية المسموح بها (نصف القطر بالمتر)
+        async function saveRadius(customValue) {
+            const input = document.getElementById('gpsRadiusInput');
+            const val = customValue !== undefined ? Number(customValue) : Number(input.value);
+
+            if (!Number.isFinite(val) || val < 10 || val > 5000) {
+                showToast("يرجى إدخال مسافة صحيحة بين 10 و 5000 متر", "⚠️");
+                return;
+            }
+
+            const radius = Math.round(val);
+            input.value = radius;
+
+            try {
+                await db.collection("settings").doc("gps_config").set({ radius }, { merge: true });
+                showToast(`تم ضبط المساحة المسموح بها إلى ${radius} متر`, "📏");
+            } catch (e) {
+                alert("تعذر حفظ المسافة المسموح بها: " + e.message);
+            }
+        }
+
+        function updateGPSUI(isRequired, lat, lng, radius, accuracy, updatedAt) {
             const btnOn = document.getElementById('gpsOn');
             const btnOff = document.getElementById('gpsOff');
             const statusText = document.getElementById('gpsStatusText');
 
             if (isRequired) {
-                btnOn.className = "px-2.5 py-1 rounded-xl text-[11px] font-black transition bg-[#1e3a8a] text-white shadow-sm";
-                btnOff.className = "px-2.5 py-1 rounded-xl text-[11px] font-black transition text-slate-400 hover:text-slate-600";
-                statusText.innerHTML = '<span class="text-emerald-600 flex items-center gap-1">● مفعّل</span>';
+                btnOn.className = "px-3.5 py-1.5 rounded-xl text-xs font-black transition bg-[#1e3a8a] text-white shadow-sm";
+                btnOff.className = "px-3.5 py-1.5 rounded-xl text-xs font-black transition text-slate-400 hover:text-slate-600";
+                statusText.innerHTML = '<span class="text-emerald-600 inline-flex items-center gap-1 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">● مفعّل</span>';
             } else {
-                btnOn.className = "px-2.5 py-1 rounded-xl text-[11px] font-black transition text-slate-400 hover:text-slate-600";
-                btnOff.className = "px-2.5 py-1 rounded-xl text-[11px] font-black transition bg-red-500 text-white shadow-sm";
-                statusText.innerHTML = '<span class="text-red-500 flex items-center gap-1">○ معطّل</span>';
+                btnOn.className = "px-3.5 py-1.5 rounded-xl text-xs font-black transition text-slate-400 hover:text-slate-600";
+                btnOff.className = "px-3.5 py-1.5 rounded-xl text-xs font-black transition bg-red-500 text-white shadow-sm";
+                statusText.innerHTML = '<span class="text-red-600 inline-flex items-center gap-1 bg-red-50 border border-red-200 px-2.5 py-0.5 rounded-full">○ معطّل</span>';
             }
+
+            document.getElementById('gpsCoordsText').innerText = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+            document.getElementById('gpsMapLink').href = `https://www.google.com/maps?q=${lat},${lng}`;
+
+            const metaEl = document.getElementById('gpsUpdatedMeta');
+            if (updatedAt) {
+                const accText = accuracy ? ` • الدقة ±${accuracy}م` : '';
+                metaEl.innerText = `آخر تحديث: ${updatedAt}${accText}`;
+            } else {
+                metaEl.innerText = 'الموقع الافتراضي للجامعة';
+            }
+
+            document.getElementById('currentRadiusLabel').innerText = radius;
+            const radiusInput = document.getElementById('gpsRadiusInput');
+            if (document.activeElement !== radiusInput) {
+                radiusInput.value = radius;
+            }
+
+            document.querySelectorAll('.radius-preset').forEach(btn => {
+                const isActive = Number(btn.dataset.radius) === radius;
+                btn.className = isActive
+                    ? "radius-preset px-2.5 py-1.5 rounded-xl text-[11px] font-black border border-[#1e3a8a] bg-[#1e3a8a] text-white shadow-sm transition"
+                    : "radius-preset px-2.5 py-1.5 rounded-xl text-[11px] font-black border border-slate-200 bg-white text-slate-600 hover:border-blue-400 transition";
+            });
         }
 
         // تصدير البيانات إلى ملف Excel منسق
@@ -569,26 +699,29 @@
                 return;
             }
 
-            const exportData = allRecords.map((x, i) => ({
-                "م": i + 1,
-                "اسم الطالب": x.full_name || "",
-                "رقم الواتساب": x.phone || "",
-                "الرقم القومي": x.national_id || x.student_id || "",
-                "التخصص": x.program || "",
-                "السؤال / الاستفسار": x.question || "لا يوجد",
-                "وقت وتاريخ التسجيل": x.timestamp || ""
-            }));
+            const exportData = allRecords.map((x, i) => {
+                const { category, otherFaculty } = parseProgramInfo(x);
+                return {
+                    "م": i + 1,
+                    "الاسم بالكامل": x.full_name || "",
+                    "الرقم الجامعي": x.student_id || x.national_id || "",
+                    "البرنامج": category === '-' ? "" : category,
+                    "الكلية (في حالة آخر)": otherFaculty || "-",
+                    "المستوى": x.level || "",
+                    "وقت وتاريخ التسجيل": x.timestamp || ""
+                };
+            });
 
             const ws = XLSX.utils.json_to_sheet(exportData);
 
             // أبعاد الأعمدة
             ws['!cols'] = [
                 { wch: 6 },   // م
-                { wch: 28 },  // اسم الطالب
-                { wch: 16 },  // رقم الواتساب
-                { wch: 20 },  // الرقم القومي
-                { wch: 20 },  // التخصص
-                { wch: 35 },  // السؤال / الاستفسار
+                { wch: 28 },  // الاسم بالكامل
+                { wch: 18 },  // الرقم الجامعي
+                { wch: 22 },  // البرنامج
+                { wch: 24 },  // الكلية (في حالة آخر)
+                { wch: 14 },  // المستوى
                 { wch: 25 }   // وقت التسجيل
             ];
 
